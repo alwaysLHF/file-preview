@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <!-- 10% safe margin baked in -->
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#bg)"/>
+  <!-- Document card -->
+  <path d="M38 30h34l18 18v48a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M72 30v14a4 4 0 0 0 4 4h14z" fill="#CBD5E1"/>
+  <!-- Spreadsheet/content lines -->
+  <rect x="42" y="54" width="16" height="8" rx="2" fill="#10B981"/>
+  <rect x="62" y="54" width="20" height="8" rx="2" fill="#94A3B8"/>
+  <rect x="42" y="67" width="16" height="8" rx="2" fill="#3B82F6"/>
+  <rect x="62" y="67" width="20" height="8" rx="2" fill="#CBD5E1"/>
+  <rect x="42" y="80" width="28" height="8" rx="2" fill="#E2E8F0"/>
+  <!-- Magnifying glass badge -->
+  <circle cx="86" cy="86" r="17" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5"/>
+  <circle cx="84.5" cy="84.5" r="7.5" fill="none" stroke="url(#accent)" stroke-width="3"/>
+  <line x1="90" y1="90" x2="96.5" y2="96.5" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

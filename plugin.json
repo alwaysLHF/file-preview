@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "file-preview",
+  "displayName": "File Preview (通用文件预览)",
+  "version": "1.0.0",
+  "description": "Interactive offline local file previewer for Antigravity supporting Excel/CSV, Word (.docx), PowerPoint (.pptx), PDF, Markdown, JSON, source code, images/SVG, audio/video, and ZIP archives. 本地通用多格式文件交互式预览插件。",
+  "author": {
+    "name": "liuhongfei",
+    "url": "https://github.com/alwaysLHF"
+  },
+  "homepage": "https://github.com/alwaysLHF/file-preview",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alwaysLHF/file-preview.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the File Preview panel to browse local folders and recent files",
+    "Preview a local Excel (.xlsx) spreadsheet with multi-sheet tabs and search",
+    "Preview a local Word (.docx), PowerPoint (.pptx), or PDF document"
+  ]
+}
