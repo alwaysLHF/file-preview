@@ -4,6 +4,15 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import {
+  cycleLangMode,
+  getActiveLang,
+  getLangMode,
+  getPlaceLabel,
+  setHostLocale,
+  syncDocumentLang,
+  t,
+} from './i18n.js';
+import {
   escapeHtml,
   formatBytes,
   formatDate,
@@ -21,13 +30,15 @@ import {
   renderZip,
 } from './renderers.js';
 
-const app = new App({ name: 'FilePreview', version: '1.0.0' }, {});
+const app = new App({ name: 'FilePreview', version: '1.1.0' }, {});
 
 const state = {
   view: 'home', // 'home' | 'dir' | 'file'
   currentPath: '',
   currentDir: '',
   zipParentPath: null,
+  lastHomeData: null,
+  lastDirListing: null,
   lastPayload: null,
   canAttachContext: false,
 };
@@ -35,6 +46,7 @@ const state = {
 const els = {
   pathForm: document.getElementById('path-form'),
   pathInput: document.getElementById('path-input'),
+  btnGo: document.getElementById('btn-go'),
   btnHome: document.getElementById('btn-home'),
   btnBrowse: document.getElementById('btn-browse'),
   btnBackZip: document.getElementById('btn-back-zip'),
@@ -42,13 +54,52 @@ const els = {
   btnAttach: document.getElementById('btn-attach'),
   btnReveal: document.getElementById('btn-reveal'),
   btnOpenExt: document.getElementById('btn-open-ext'),
+  btnLang: document.getElementById('btn-lang'),
   fileHeader: document.getElementById('file-header'),
   fileBadge: document.getElementById('file-badge'),
   fileTitle: document.getElementById('file-title'),
   fileMeta: document.getElementById('file-meta'),
   content: document.getElementById('content'),
   toast: document.getElementById('toast'),
+  initLoadingText: document.getElementById('init-loading-text'),
 };
+
+function applyStaticTranslations() {
+  syncDocumentLang();
+  const mode = getLangMode();
+  els.btnHome.title = t('homeTitle');
+  els.btnBrowse.title = t('browseTitle');
+  els.btnBackZip.textContent = t('backToZip');
+  els.btnBackZip.title = t('backToZipTitle');
+  els.pathInput.placeholder = t('pathPlaceholder');
+  els.btnGo.textContent = t('openBtn');
+  els.btnGo.title = t('openBtnTitle');
+  els.btnReload.title = t('reloadTitle');
+  els.btnAttach.textContent = t('attachBtn');
+  els.btnAttach.title = t('attachTitle');
+  els.btnReveal.title = t('revealTitle');
+  els.btnOpenExt.textContent = t('openExtBtn');
+  els.btnOpenExt.title = t('openExtTitle');
+  els.btnLang.textContent = t('langBadge', mode);
+  els.btnLang.title = t('langTitle', mode);
+  if (els.initLoadingText) {
+    els.initLoadingText.textContent = t('connecting');
+  }
+}
+
+function rerenderActiveView() {
+  applyStaticTranslations();
+  if (state.view === 'home' && state.lastHomeData) {
+    renderHome(state.lastHomeData);
+  } else if (state.view === 'dir' && state.lastDirListing) {
+    renderDirectory(state.lastDirListing);
+  } else if (state.view === 'file' && state.lastPayload) {
+    renderLoadedPayload(state.lastPayload);
+  }
+}
+
+// Apply browser/OS locale immediately before host handshake completes
+applyStaticTranslations();
 
 let toastTimer = null;
 function showToast(msg) {
@@ -58,10 +109,11 @@ function showToast(msg) {
   toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2400);
 }
 
-async function copyText(text, successMsg = '已复制到剪贴板') {
+async function copyText(text, successMsg) {
+  const msg = successMsg || t('copiedDefault');
   try {
     await navigator.clipboard.writeText(text);
-    showToast(successMsg);
+    showToast(msg);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -71,15 +123,15 @@ async function copyText(text, successMsg = '已复制到剪贴板') {
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    showToast(successMsg);
+    showToast(msg);
   }
 }
 
-function showLoading(msg = '正在加载…') {
+function showLoading(msg) {
   els.content.innerHTML = `
     <div class="loading-state">
       <div class="spinner"></div>
-      <p>${escapeHtml(msg)}</p>
+      <p>${escapeHtml(msg || t('loading'))}</p>
     </div>
   `;
 }
@@ -112,7 +164,7 @@ async function callTool(name, args = {}) {
     const errText =
       res?.structuredContent?.error ||
       res?.content?.map((c) => c.text).join('\n') ||
-      '调用工具失败';
+      t('errToolCall');
     throw new Error(errText);
   }
   return res?.structuredContent;
@@ -127,12 +179,13 @@ async function openHome(preloadedData = null) {
   state.lastPayload = null;
   updateToolbarState();
 
-  if (!preloadedData) showLoading('正在加载主页…');
+  if (!preloadedData) showLoading(t('loadingHome'));
   try {
     const data = preloadedData || (await callTool('app_get_recent'));
+    state.lastHomeData = data;
     renderHome(data);
   } catch (err) {
-    showError('加载主页失败', err.message);
+    showError(t('errLoadHome'), err.message);
   }
 }
 
@@ -142,46 +195,46 @@ function renderHome(data) {
   const drives = data?.drives || [];
 
   const supportedPills = [
-    ['Excel / CSV', 'badge-spreadsheet'],
-    ['Word (.docx)', 'badge-docx'],
-    ['PPT (.pptx)', 'badge-pptx'],
-    ['PDF', 'badge-pdf'],
-    ['Markdown', 'badge-markdown'],
-    ['JSON / JSONL', 'badge-json'],
-    ['代码 / 文本', 'badge-code'],
-    ['图片 / SVG', 'badge-image'],
-    ['音频 / 视频', 'badge-audio'],
-    ['ZIP 压缩包', 'badge-zip'],
+    [t('pillSpreadsheet'), 'badge-spreadsheet'],
+    [t('pillDocx'), 'badge-docx'],
+    [t('pillPptx'), 'badge-pptx'],
+    [t('pillPdf'), 'badge-pdf'],
+    [t('pillMarkdown'), 'badge-markdown'],
+    [t('pillJson'), 'badge-json'],
+    [t('pillCode'), 'badge-code'],
+    [t('pillImage'), 'badge-image'],
+    [t('pillMedia'), 'badge-audio'],
+    [t('pillZip'), 'badge-zip'],
   ];
 
   els.content.innerHTML = `
     <div class="scroll-body">
       <div class="home-container">
         <section class="hero-card">
-          <h2>通用本地文件预览器</h2>
-          <p>在上方地址栏粘贴任意本地文件路径（支持直接粘贴带引号的路径或目录），或点击下方快捷入口浏览并预览。</p>
+          <h2>${escapeHtml(t('heroTitle'))}</h2>
+          <p>${escapeHtml(t('heroDesc'))}</p>
           <div class="format-pills">
             ${supportedPills
-              .map(([label, cls]) => `<span class="type-badge ${cls}">${label}</span>`)
+              .map(([label, cls]) => `<span class="type-badge ${cls}">${escapeHtml(label)}</span>`)
               .join('')}
           </div>
         </section>
 
         <section>
           <div class="section-header">
-            <h3>常用目录与磁盘</h3>
+            <h3>${escapeHtml(t('quickPlacesTitle'))}</h3>
           </div>
           <div class="quick-grid" id="quick-grid">
             ${places
               .map(
                 (p) =>
-                  `<button class="quick-card" data-dir="${escapeHtml(p.path)}">📁 ${escapeHtml(p.label)}</button>`
+                  `<button class="quick-card" data-dir="${escapeHtml(p.path)}">📁 ${escapeHtml(getPlaceLabel(p))}</button>`
               )
               .join('')}
             ${drives
               .map(
                 (d) =>
-                  `<button class="quick-card" data-dir="${escapeHtml(d.path)}">💾 本地磁盘 (${escapeHtml(d.name)})</button>`
+                  `<button class="quick-card" data-dir="${escapeHtml(d.path)}">💾 ${escapeHtml(t('localDisk', d.name))}</button>`
               )
               .join('')}
           </div>
@@ -189,10 +242,10 @@ function renderHome(data) {
 
         <section>
           <div class="section-header">
-            <h3>最近打开 (${recent.length})</h3>
+            <h3>${escapeHtml(t('recentTitle', recent.length))}</h3>
             ${
               recent.length
-                ? `<button id="clear-recent" class="chip-btn">清空记录</button>`
+                ? `<button id="clear-recent" class="chip-btn">${escapeHtml(t('clearRecent'))}</button>`
                 : ''
             }
           </div>
@@ -212,14 +265,14 @@ function renderHome(data) {
                         <div class="file-row-sub">${escapeHtml(item.path)}</div>
                       </div>
                       <span class="file-row-meta">${formatBytes(item.size)}</span>
-                      <button class="row-delete" data-del="${escapeHtml(item.path)}" title="移除记录">✕</button>
+                      <button class="row-delete" data-del="${escapeHtml(item.path)}" title="${escapeHtml(t('removeRecord'))}">✕</button>
                     </div>
                   `;
                 })
                 .join('')}
             </div>
           `
-              : `<div class="hero-card" style="text-align:center;color:var(--text-secondary)">暂无最近打开的文件。可在上方输入路径，或点击磁盘目录开始浏览。</div>`
+              : `<div class="hero-card" style="text-align:center;color:var(--text-secondary)">${escapeHtml(t('emptyRecent'))}</div>`
           }
         </section>
       </div>
@@ -236,7 +289,8 @@ function renderHome(data) {
     if (delBtn) {
       e.stopPropagation();
       const updated = await callTool('app_remove_recent', { path: delBtn.dataset.del });
-      renderHome({ ...data, recent: updated.recent });
+      state.lastHomeData = { ...data, recent: updated.recent };
+      renderHome(state.lastHomeData);
       return;
     }
     const row = e.target.closest('.file-row');
@@ -245,7 +299,8 @@ function renderHome(data) {
 
   els.content.querySelector('#clear-recent')?.addEventListener('click', async () => {
     const updated = await callTool('app_remove_recent', { path: '' });
-    renderHome({ ...data, recent: updated.recent });
+    state.lastHomeData = { ...data, recent: updated.recent };
+    renderHome(state.lastHomeData);
   });
 }
 
@@ -274,13 +329,14 @@ async function openDirectory(dirPath = '') {
   state.currentPath = dirPath;
   els.pathInput.value = dirPath;
   updateToolbarState();
-  showLoading(`正在读取目录 ${dirPath || '磁盘列表'}…`);
+  showLoading(t('loadingDir', dirPath));
 
   try {
     const listing = await callTool('app_list_dir', { path: dirPath });
+    state.lastDirListing = listing;
     renderDirectory(listing);
   } catch (err) {
-    showError('读取目录失败', err.message);
+    showError(t('errLoadDir'), err.message);
   }
 }
 
@@ -292,10 +348,10 @@ function renderDirectory(listing) {
     <div class="subbar">
       ${
         listing.parentPath !== null && listing.parentPath !== undefined
-          ? `<button id="dir-up" class="chip-btn">↑ 上一级</button>`
+          ? `<button id="dir-up" class="chip-btn">${escapeHtml(t('dirUp'))}</button>`
           : ''
       }
-      <input id="dir-filter" class="search-input" type="text" placeholder="按文件名筛选…" />
+      <input id="dir-filter" class="search-input" type="text" placeholder="${escapeHtml(t('dirFilterPlaceholder'))}" />
       <div class="subbar-spacer"></div>
       <span id="dir-stat" class="subbar-stat"></span>
     </div>
@@ -311,9 +367,9 @@ function renderDirectory(listing) {
   function draw() {
     const q = filter.trim().toLowerCase();
     const shown = entries.filter((e) => !q || e.name.toLowerCase().includes(q));
-    statEl.textContent = `共 ${shown.length} 项${listing.truncated ? '（仅显示前 1000 项）' : ''}`;
+    statEl.textContent = t('dirStat', shown.length, Boolean(listing.truncated));
     if (shown.length === 0) {
-      listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-tertiary)">没有匹配的文件或文件夹</div>`;
+      listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-tertiary)">${escapeHtml(t('dirEmpty'))}</div>`;
       return;
     }
     listEl.innerHTML = shown
@@ -371,7 +427,7 @@ async function openFile(filePath, options = {}) {
   state.zipParentPath = null;
   state.currentPath = filePath;
   els.pathInput.value = filePath;
-  showLoading(`正在解析 ${filePath.split(/[\\/]/).pop() || filePath}…`);
+  showLoading(t('loadingFile', filePath.split(/[\\/]/).pop() || filePath));
 
   try {
     const payload = await callTool('app_load_file', {
@@ -395,13 +451,13 @@ async function openFile(filePath, options = {}) {
   } catch (err) {
     state.view = 'file';
     updateToolbarState();
-    showError('无法打开文件', err.message);
+    showError(t('errOpenFile'), err.message);
   }
 }
 
 async function openZipEntry(zipPath, entryPath, options = {}) {
   state.zipParentPath = zipPath;
-  showLoading(`正在从压缩包解压并预览 ${entryPath}…`);
+  showLoading(t('loadingZipEntry', entryPath));
   try {
     const payload = await callTool('app_preview_zip_entry', {
       zipPath,
@@ -414,7 +470,7 @@ async function openZipEntry(zipPath, entryPath, options = {}) {
     state.lastPayload = payload;
     renderLoadedPayload(payload);
   } catch (err) {
-    showError('无法预览压缩包内文件', err.message);
+    showError(t('errOpenZipEntry'), err.message);
   }
 }
 
@@ -423,16 +479,16 @@ function renderLoadedPayload(payload) {
   const badge = getKindBadge(data.kind, meta.ext);
   els.fileBadge.className = `type-badge ${badge.cls}`;
   els.fileBadge.textContent = badge.label;
-  els.fileTitle.textContent = meta.isZipEntry ? `${meta.fileName}（压缩包内）` : meta.fileName;
+  els.fileTitle.textContent = meta.isZipEntry ? `${meta.fileName}${t('inArchiveSuffix')}` : meta.fileName;
   els.fileTitle.title = meta.path;
 
   const metaParts = [formatBytes(meta.size)];
   if (meta.mtime) metaParts.push(formatDate(meta.mtime));
   if (data.kind === 'spreadsheet' && data.sheetNames?.length) {
-    metaParts.unshift(`${data.sheetNames.length} 个工作表`);
+    metaParts.unshift(t('sheetsCount', data.sheetNames.length));
   }
   if (data.kind === 'pptx') {
-    metaParts.unshift(`${data.slideCount} 页幻灯片`);
+    metaParts.unshift(t('slidesCount', data.slideCount));
   }
   els.fileMeta.textContent = metaParts.join(' · ');
 
@@ -494,34 +550,35 @@ async function triggerExternalOpen(reveal) {
   if (!state.currentPath || state.zipParentPath) return;
   try {
     await callTool('app_open_external', { path: state.currentPath, reveal });
-    showToast(reveal ? '已在资源管理器中定位' : '已调用系统默认程序打开');
+    showToast(reveal ? t('revealedToast') : t('openedExtToast'));
   } catch (err) {
-    showToast(`打开失败：${err.message}`);
+    showToast(t('openExtFailed', err.message));
   }
 }
 
 function buildContextSummary(payload) {
   if (!payload) return '';
   const { meta, data } = payload;
-  const header = `当前正在预览文件：${meta.path}（${formatBytes(meta.size)}）`;
+  const header = t('ctxHeader', meta.path, formatBytes(meta.size));
+  const sep = getActiveLang() === 'zh' ? '、' : ', ';
   if (data.kind === 'spreadsheet') {
     const sample = (data.rows || [])
       .slice(0, 30)
       .map((r) => r.map((c) => (c && typeof c === 'object' ? c.v : c ?? '')).join('\t'))
       .join('\n');
-    return `${header}\n当前工作表：${data.activeSheet}（共 ${data.totalRows} 行 × ${data.totalCols} 列，全部工作表：${(data.sheetNames || []).join('、')}）\n前 30 行预览：\n${sample}`;
+    return `${header}\n${t('ctxSheet', data.activeSheet, data.totalRows, data.totalCols, (data.sheetNames || []).join(sep))}\n${sample}`;
   }
   if (data.kind === 'docx') {
-    return `${header}\nWord 文档摘要（约 ${data.charCount} 字）：\n${data.excerpt || ''}`;
+    return `${header}\n${t('ctxDocx', data.charCount)}\n${data.excerpt || ''}`;
   }
   if (data.kind === 'pptx') {
     const outline = (data.slides || [])
-      .map((s) => `P${s.index}: ${s.title}`)
+      .map((s) => `P${s.index}: ${s.title || t('pptDefaultTitle', s.index)}`)
       .join('\n');
-    return `${header}\nPPT 共 ${data.slideCount} 页，大纲：\n${outline}`;
+    return `${header}\n${t('ctxPptx', data.slideCount)}\n${outline}`;
   }
   if (data.text) {
-    return `${header}\n文本预览（前 2500 字符）：\n${data.text.slice(0, 2500)}`;
+    return `${header}\n${t('ctxText')}\n${data.text.slice(0, 2500)}`;
   }
   return header;
 }
@@ -549,6 +606,11 @@ els.btnReload.addEventListener('click', () => {
 });
 els.btnOpenExt.addEventListener('click', () => triggerExternalOpen(false));
 els.btnReveal.addEventListener('click', () => triggerExternalOpen(true));
+els.btnLang.addEventListener('click', () => {
+  const { mode, lang } = cycleLangMode();
+  rerenderActiveView();
+  showToast(t('langSwitched', mode, lang));
+});
 els.btnAttach.addEventListener('click', async () => {
   if (!state.lastPayload || !state.canAttachContext) return;
   try {
@@ -560,22 +622,22 @@ els.btnAttach.addEventListener('click', async () => {
           text: summary,
           _meta: {
             'com.google.antigravity/ui': {
-              label: `预览文件: ${state.lastPayload.meta.fileName}`,
+              label: t('attachPillLabel', state.lastPayload.meta.fileName),
             },
           },
         },
       ],
     });
-    showToast('已将当前文件摘要附加到下次对话');
+    showToast(t('attachedToast'));
   } catch (err) {
-    showToast(`附加上下文失败：${err.message}`);
+    showToast(t('attachFailed', err.message));
   }
 });
 
 /* =========================
    MCP APP LIFECYCLE
 ========================= */
-function applyHostTheme(ctx) {
+function applyHostContext(ctx, shouldRerender = false) {
   if (!ctx) return;
   if (ctx.theme) {
     applyDocumentTheme(ctx.theme);
@@ -584,6 +646,15 @@ function applyHostTheme(ctx) {
   if (ctx.styles?.variables) {
     applyHostStyleVariables(ctx.styles.variables);
   }
+  if (ctx.locale) {
+    const prevLang = getActiveLang();
+    setHostLocale(ctx.locale);
+    if (shouldRerender && getActiveLang() !== prevLang) {
+      rerenderActiveView();
+    } else {
+      applyStaticTranslations();
+    }
+  }
 }
 
 let handledInitialResult = false;
@@ -591,7 +662,7 @@ let handledInitialResult = false;
 app.ontoolinput = ({ arguments: args }) => {
   if (args?.path) {
     els.pathInput.value = args.path;
-    showLoading(`正在打开 ${args.path}…`);
+    showLoading(t('openingPath', args.path));
   }
 };
 
@@ -603,7 +674,7 @@ app.ontoolresult = (result) => {
     return;
   }
   if (sc.error) {
-    showError('预览失败', sc.error);
+    showError(t('errPreview'), sc.error);
     return;
   }
   if (sc.mode === 'file' && sc.path) {
@@ -616,18 +687,17 @@ app.ontoolresult = (result) => {
 };
 
 app.onhostcontextchanged = (ctx) => {
-  applyHostTheme(ctx);
+  applyHostContext(ctx, true);
 };
 
 async function init() {
   await app.connect();
   const ctx = app.getHostContext();
-  applyHostTheme(ctx);
+  applyHostContext(ctx, false);
   const caps = app.getHostCapabilities();
   state.canAttachContext = Boolean(caps?.updateModelContext);
   updateToolbarState();
 
-  // If opened standalone without an immediate tool result, load Home
   setTimeout(() => {
     if (!handledInitialResult) {
       openHome();
@@ -636,5 +706,5 @@ async function init() {
 }
 
 init().catch((err) => {
-  showError('初始化预览应用失败', err?.message || String(err));
+  showError(t('errInit'), err?.message || String(err));
 });

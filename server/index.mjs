@@ -119,13 +119,29 @@ async function getWindowsDrives() {
   return checks.filter(Boolean);
 }
 
+function detectSystemLang() {
+  try {
+    const loc =
+      process.env.LC_ALL ||
+      process.env.LANG ||
+      Intl.DateTimeFormat().resolvedOptions().locale ||
+      'en';
+    return String(loc).toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+const SYS_LANG = detectSystemLang();
+const isZh = () => SYS_LANG === 'zh';
+
 async function getQuickPlaces() {
   const home = os.homedir();
   const candidates = [
-    { label: '桌面', path: path.join(home, 'Desktop') },
-    { label: '文档', path: path.join(home, 'Documents') },
-    { label: '下载', path: path.join(home, 'Downloads') },
-    { label: '主目录', path: home },
+    { key: 'desktop', label: isZh() ? '桌面' : 'Desktop', path: path.join(home, 'Desktop') },
+    { key: 'documents', label: isZh() ? '文档' : 'Documents', path: path.join(home, 'Documents') },
+    { key: 'downloads', label: isZh() ? '下载' : 'Downloads', path: path.join(home, 'Downloads') },
+    { key: 'home', label: isZh() ? '主目录' : 'Home', path: home },
   ];
   const places = [];
   for (const c of candidates) {
@@ -249,7 +265,7 @@ function formatBytes(bytes) {
 const server = new Server(
   {
     name: 'file-preview',
-    version: '1.0.0',
+    version: '1.1.0',
   },
   {
     capabilities: {
@@ -264,8 +280,9 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
     resources: [
       {
         uri: APP_URI,
-        name: '通用文件预览界面',
-        description: '交互式本地多格式文件预览器（Excel/CSV/Word/PPT/PDF/Markdown/JSON/代码/图片/音视频/ZIP）',
+        name: isZh() ? '通用文件预览界面' : 'File Preview App',
+        description:
+          'Interactive offline local multi-format file previewer (Excel/CSV, Word, PPT, PDF, Markdown, JSON, code, images, audio/video, ZIP).',
         mimeType: 'text/html;profile=mcp-app',
         _meta: {
           ui: {
@@ -303,19 +320,20 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: 'preview_file',
-        title: '文件预览',
+        title: isZh() ? '文件预览' : 'File Preview',
         description:
-          '在交互式预览面板中打开本地文件或文件夹。支持 Excel (.xlsx/.xls/.ods/.csv/.tsv)、Word (.docx)、PPT (.pptx)、PDF (.pdf)、Markdown、JSON、代码/文本、图片、音视频及 ZIP 压缩包。不传 path 时打开文件浏览主页。',
+          'Open and interactively preview a local file or folder in the side pane or full-page view. Supports Excel (.xlsx/.xls/.ods/.csv/.tsv), Word (.docx), PowerPoint (.pptx), PDF, Markdown, JSON/JSONL, code/text, images/SVG, audio/video, and ZIP archives. Omit path to open the file browser & recent files home. 在交互式预览面板中打开并预览常见本地文件。',
         inputSchema: {
           type: 'object',
           properties: {
             path: {
               type: 'string',
-              description: '可选。要预览的本地文件或目录绝对路径（支持 file:// URI）。留空则打开文件浏览与最近记录页。',
+              description:
+                'Optional absolute path (or file:// URI) to a local file or folder. Leave empty to open the home view.',
             },
             sheetName: {
               type: 'string',
-              description: '可选。仅针对 Excel 表格文件，指定默认定位的工作表名。',
+              description: 'Optional worksheet name for Excel workbooks.',
             },
           },
         },
@@ -325,8 +343,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           },
           'com.google.antigravity/ui': {
             entrypoints: [
-              { type: 'aux_pane', title: '文件预览', hideFloatingComposer: true },
-              { type: 'global', title: '文件预览' },
+              { type: 'aux_pane', title: isZh() ? '文件预览' : 'File Preview', hideFloatingComposer: true },
+              { type: 'global', title: isZh() ? '文件预览' : 'File Preview' },
             ],
           },
         },
@@ -443,7 +461,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: `已打开通用文件预览面板（当前共有 ${recent.length} 条最近打开记录）。你可以在面板地址栏输入路径或浏览本地文件夹进行预览。`,
+              text: isZh()
+                ? `已打开通用文件预览面板（当前共有 ${recent.length} 条最近打开记录）。你可以在面板地址栏输入路径或浏览本地文件夹进行预览。`
+                : `Opened File Preview panel (${recent.length} recent files). Enter a local path or browse folders directly in the panel.`,
             },
           ],
           structuredContent: {
@@ -461,7 +481,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: `已在文件预览面板中打开目录：${resolved}`,
+              text: isZh()
+                ? `已在文件预览面板中打开目录：${resolved}`
+                : `Opened directory in File Preview: ${resolved}`,
             },
           ],
           structuredContent: {
@@ -488,7 +510,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         content: [
           {
             type: 'text',
-            text: `已在文件预览面板中打开：${fileName}（类型：${kind}，大小：${formatBytes(stat.size)}，路径：${resolved}）`,
+            text: isZh()
+              ? `已在文件预览面板中打开：${fileName}（类型：${kind}，大小：${formatBytes(stat.size)}，路径：${resolved}）`
+              : `Opened in File Preview: ${fileName} (type: ${kind}, size: ${formatBytes(stat.size)}, path: ${resolved})`,
           },
         ],
         structuredContent: {
@@ -561,7 +585,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   } catch (err) {
     return {
       isError: true,
-      content: [{ type: 'text', text: `操作失败：${err?.message || String(err)}` }],
+      content: [
+        {
+          type: 'text',
+          text: isZh()
+            ? `操作失败：${err?.message || String(err)}`
+            : `Operation failed: ${err?.message || String(err)}`,
+        },
+      ],
       structuredContent: {
         error: err?.message || String(err),
       },

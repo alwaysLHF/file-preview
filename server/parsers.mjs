@@ -562,7 +562,7 @@ export async function parsePptxBuffer(buffer) {
 
     slides.push({
       index: slideNum,
-      title: extracted.title || `幻灯片 ${slideNum}`,
+      title: extracted.title || '',
       blocks: extracted.blocks,
       images: extracted.images,
       notes,
@@ -648,8 +648,8 @@ export async function parseBufferByFileName(buffer, fileName, options = {}) {
       return {
         kind: 'pdf',
         tooLarge: true,
+        sizeMB: (size / 1024 / 1024).toFixed(1),
         maxBytes: MAX_PDF_BYTES,
-        message: `PDF 文件体积过大（${(size / 1024 / 1024).toFixed(1)} MB，上限 25 MB），建议使用系统默认程序打开。`,
       };
     }
     return {
@@ -666,8 +666,8 @@ export async function parseBufferByFileName(buffer, fileName, options = {}) {
       return {
         kind: 'image',
         tooLarge: true,
+        sizeMB: (size / 1024 / 1024).toFixed(1),
         mime,
-        message: `图片文件过大（${(size / 1024 / 1024).toFixed(1)} MB），建议使用外部图片查看器打开。`,
       };
     }
     const result = {
@@ -688,8 +688,8 @@ export async function parseBufferByFileName(buffer, fileName, options = {}) {
       return {
         kind,
         tooLarge: true,
+        sizeMB: (size / 1024 / 1024).toFixed(1),
         mime,
-        message: `媒体文件过大（${(size / 1024 / 1024).toFixed(1)} MB，上限 25 MB），请点击「用默认程序打开」播放。`,
       };
     }
     return {
@@ -807,7 +807,7 @@ export async function loadFilePreview(rawPath, options = {}) {
     ? {
         kind: 'binary',
         oversized: true,
-        message: `文件体积过大（${(stat.size / 1024 / 1024).toFixed(1)} MB），为保证流畅度未完整载入，请点击「用默认程序打开」。`,
+        sizeMB: (stat.size / 1024 / 1024).toFixed(1),
         hexDump: buildHexPreview(buffer, 2048),
       }
     : await parseBufferByFileName(buffer, fileName, options);
@@ -832,7 +832,7 @@ export async function loadZipEntryPreview(rawZipPath, entryPath, options = {}) {
   const zip = await JSZip.loadAsync(buffer);
   const entry = zip.file(entryPath);
   if (!entry) {
-    throw new Error(`压缩包中未找到文件: ${entryPath}`);
+    throw new Error(`Archive entry not found: ${entryPath}`);
   }
   const entryBuf = await entry.async('nodebuffer');
   const fileName = path.posix.basename(entryPath);

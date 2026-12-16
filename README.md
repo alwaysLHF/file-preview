@@ -51,6 +51,7 @@ No `npm install` is required — both the MCP server (`dist/server.cjs`) and sin
 
 - **100% Local & Offline**: All files are parsed locally on your machine. No file contents are uploaded to any external server.
 - **Strict CSP Compliant**: The UI is a self-contained single HTML bundle requiring zero external CDN requests.
+- **Bilingual UI (Auto System Language / 中英文自适应)**: Automatically follows your Antigravity / OS locale (Chinese & English), with a one-click `中/EN` toggle in the toolbar.
 
 ## Development / 本地开发与重新构建
 
