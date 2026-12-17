@@ -1,64 +1,134 @@
-# File Preview (通用文件预览)
+<p align="center">
+  <img src="assets/logo.svg" alt="File Preview Logo" width="84" height="84" />
+</p>
 
-An offline, zero-dependency **Antigravity MCP App plugin** for interactively previewing common local file formats directly in the Antigravity side pane or full-page sidebar — solving `"Preview is not available for this file type"` for Excel, Word, PowerPoint, ZIP archives, and more.
+<h1 align="center">File Preview for Antigravity</h1>
 
-面向 **Antigravity** 的本地通用多格式文件交互式预览插件（基于 MCP App），100% 本地离线解析、开箱即用，解决内置预览器无法直接查看 Excel / Word / PPT / 压缩包等常见文件的问题。
+<p align="center">
+  <strong>Stop seeing <code>"Preview is not available for this file type."</code> in Antigravity.</strong><br/>
+  Interactive, 100% offline previewer for Excel, Word, PowerPoint, PDF, JSON, Markdown, Code, Media &amp; ZIP archives — right in your side pane.
+</p>
 
-## Supported Formats / 支持格式
+<p align="center">
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-10b981?style=flat-square" alt="100% Offline" />
+  <img src="https://img.shields.io/badge/Telemetry-Zero-059669?style=flat-square" alt="Zero Telemetry" />
+  <img src="https://img.shields.io/badge/Setup-Zero%20npm%20install-2563eb?style=flat-square" alt="Zero npm install" />
+  <img src="https://img.shields.io/badge/Language-Auto%20EN%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square" alt="Auto EN / ZH" />
+  <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" />
+</p>
 
-| Category / 类别 | Extensions / 扩展名 | Highlights / 预览特性 |
-| :--- | :--- | :--- |
-| **Spreadsheets / 电子表格** | `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv` | Multi-sheet tabs, merged cells, formula bar, freeze first row, column sort, search & row filter, auto UTF-8 / GB18030 detection |
-| **Word Documents / Word 文档** | `.docx` | Headings, paragraphs, tables, embedded images, clickable document outline, font-size controls |
-| **Presentations / 演示文稿** | `.pptx` | Slide-by-slide navigation, slide sidebar, keyboard `←`/`→`, tables, embedded images, speaker notes |
-| **PDF Documents / PDF 文档** | `.pdf` | Offline Canvas rendering (bundled PDF.js, strict CSP compliant), zoom, single-page / continuous scroll |
-| **Markdown** | `.md`, `.markdown`, `.mdx` | GFM rendered view & raw source toggle |
-| **Structured Data / 结构化数据** | `.json`, `.jsonl`, `.jsonc`, `.geojson` | Collapsible interactive JSON tree view + formatted source view |
-| **Code & Text / 代码与文本** | `.js`, `.ts`, `.py`, `.java`, `.go`, `.rs`, `.sql`, `.yaml`, `.xml`, `.log`, `.txt`, etc. | Line numbers, syntax highlighting, search highlight, word-wrap toggle |
-| **Images & Media / 图片与音视频** | `.png`, `.jpg`, `.webp`, `.svg`, `.gif`, `.mp3`, `.wav`, `.mp4`, `.webm`, etc. | Zoom, rotate, transparency checkerboard, SVG source toggle, HTML5 player |
-| **Archives / 压缩包** | `.zip`, `.jar`, `.whl`, `.epub` | Searchable archive file list + click to preview supported files directly inside the archive |
-| **Other Binary / 其他文件** | Any file | File header Hex/ASCII dump + one-click Open in Default App / Reveal in Explorer |
+<p align="center">
+  <img src="assets/demo.gif" alt="File Preview Before and After Demo" width="900" />
+</p>
 
-## Installation / 安装方式
+---
 
-> **Prerequisite / 前置要求**: Node.js 18+
+## Why I Built This
 
-### Option 1: Install via Antigravity CLI (Recommended / 推荐)
+Antigravity's built-in file viewer handles source code and images well, but opening binary office files like **`.xlsx`**, **`.docx`**, **`.pptx`**, or **`.zip`** drops you onto a dead end:
+
+> `Preview is not available for this file type.`
+
+Switching out to Excel, WPS, Word, or Explorer constantly breaks your AI workflow. **File Preview** solves this as a native **Antigravity MCP App** — opening local files interactively inside the side pane or full-page sidebar without uploading a single byte anywhere.
+
+---
+
+## Quick Install (10 Seconds, Zero `npm install`)
+
+> **Requirement:** Node.js 18+
+
+### Option 1: Antigravity CLI (Recommended)
 
 ```bash
 agy plugin install https://github.com/alwaysLHF/file-preview
 ```
 
-### Option 2: Manual Local Install / 手动安装
-
-Clone or download this repository into your Antigravity global plugins directory:
+### Option 2: Manual Clone
 
 ```bash
 git clone https://github.com/alwaysLHF/file-preview.git ~/.gemini/config/plugins/file-preview
 ```
 
-No `npm install` is required — both the MCP server (`dist/server.cjs`) and single-file UI (`dist/index.html`) are pre-bundled and ready to run immediately.
+Both the MCP server (`dist/server.cjs`) and the single-file UI (`dist/index.html`) are pre-bundled with zero runtime `node_modules` required — works out of the box on **Windows, macOS, and Linux**.
 
-无需执行 `npm install`，仓库已内置零依赖单文件服务端（`dist/server.cjs`）和单文件界面（`dist/index.html`），安装后即插即用。
+---
 
-## Usage / 使用方法
+## Supported Formats
 
-1. **Side Pane (`+` menu)** / **Left Sidebar**: Open **File Preview (文件预览)** to browse local folders, jump to drives/Desktop/Documents/Downloads, reopen recent files, or paste any file path into the address bar.
-2. **In Chat**: Ask Antigravity directly, e.g. *"Preview `D:\reports\Q4.xlsx`"* or *"预览 `D:\绩效文件\xxx.xlsx`"*.
-3. **Quick Actions**: Use toolbar buttons to **Open Externally** (launch Excel/WPS/Word), **Reveal in Explorer/Finder**, or **Attach Summary to Chat** (`发给 AI`).
+| Category | Extensions | Interactive Capabilities |
+| :--- | :--- | :--- |
+| **Spreadsheets** | `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv` | Multi-sheet tabs, merged cells, Excel-style formula/cell inspector bar, freeze row 1, column sorting, instant cell search & row filter, copy page to Excel, pagination, auto UTF-8 / GB18030 detection |
+| **Word Documents** | `.docx` | Headings, paragraphs, tables, embedded images, clickable outline sidebar, font-size controls |
+| **Presentations** | `.pptx` | Slide-by-slide canvas, slide outline sidebar, keyboard `←` / `→` navigation, tables, embedded images, speaker notes |
+| **PDF Documents** | `.pdf` | Offline Canvas rendering via bundled in-thread PDF.js (strict CSP safe), zoom, single-page & continuous modes |
+| **Markdown** | `.md`, `.markdown`, `.mdx` | GFM rendered preview & raw source toggle |
+| **Structured Data** | `.json`, `.jsonl`, `.jsonc`, `.geojson` | Collapsible interactive JSON tree view + formatted source view |
+| **Code & Text** | `.js`, `.ts`, `.py`, `.go`, `.rs`, `.java`, `.sql`, `.yaml`, `.xml`, `.log`, `.txt`, etc. | Line numbers, syntax highlighting, line search highlight, word-wrap toggle |
+| **Images & Media** | `.png`, `.jpg`, `.webp`, `.svg`, `.gif`, `.mp3`, `.wav`, `.mp4`, `.webm`, etc. | Zoom, rotate 90°, transparency checkerboard, SVG source toggle, HTML5 audio/video playback |
+| **Archives** | `.zip`, `.jar`, `.whl`, `.epub` | Searchable file listing + **click any supported file inside to preview it directly** |
+| **Other Binary** | Any file | File header Hex/ASCII dump + one-click Open in Default App / Reveal in Explorer |
 
-## Privacy & Security / 隐私与安全
+---
 
-- **100% Local & Offline**: All files are parsed locally on your machine. No file contents are uploaded to any external server.
-- **Strict CSP Compliant**: The UI is a self-contained single HTML bundle requiring zero external CDN requests.
-- **Bilingual UI (Auto System Language / 中英文自适应)**: Automatically follows your Antigravity / OS locale (Chinese & English), with a one-click `中/EN` toggle in the toolbar.
+## How to Use
 
-## Development / 本地开发与重新构建
+1. **Side Pane (`+` menu) or Left Sidebar**: Open **File Preview** to browse local folders, jump to drives / Desktop / Documents / Downloads, reopen recent files, or paste any path into the address bar.
+2. **In Chat**: Ask Antigravity naturally — e.g. *"Preview `D:\reports\Q4_Metrics.xlsx`"* — and the side pane opens and renders it automatically.
+3. **One-Click Actions**:
+   - **Attach to AI**: Send a structured summary of the currently open spreadsheet/document straight into your conversation context.
+   - **Open Externally / Reveal**: Launch the file in Excel/Word/default app or locate it in File Explorer / Finder.
+   - **Theme & Language**: Automatically matches Antigravity's dark/light theme and system locale (**English / 中文**), with a quick `EN/中` toggle in the toolbar.
+
+---
+
+## Privacy, Security & Architecture
+
+- **100% Local & Offline**: All parsing happens locally via a `stdio` MCP server. Zero file data leaves your machine; zero telemetry.
+- **Strict CSP Compliant (`default-src 'none'`)**: The UI (`dist/index.html`) is a single self-contained HTML bundle with zero external CDN scripts, styles, or fonts. PDF.js runs in-thread so it works without spawning blocked workers or nested iframes.
+- **Trajectory-Safe Large File Handling**: `preview_file` returns lightweight metadata to the conversation while the UI fetches full parsed payloads via `app`-only MCP tools (`visibility: ["app"]`), avoiding the 1 MiB trajectory cap.
+
+---
+
+## Roadmap & Feedback
+
+What power feature would save you the most time next? Open or upvote an issue in [GitHub Issues](https://github.com/alwaysLHF/file-preview/issues):
+- [ ] In-place editing & saving for Excel / CSV cells
+- [ ] Side-by-side Excel / CSV Diff comparison
+- [ ] High-accuracy scanned PDF / image-to-Excel extraction
+- [ ] Batch export & custom report templates
+
+*Need a custom private Antigravity plugin or internal workflow for your team? Feel free to open a discussion or reach out via GitHub.*
+
+---
+
+## Build from Source
 
 ```bash
 npm install
 npm run build
 ```
+
+---
+
+<details>
+<summary><strong>中文使用说明（点击展开）</strong></summary>
+
+### 解决什么问题？
+在 Antigravity 中直接打开 `.xlsx`、`.docx`、`.pptx`、`.zip` 等文件时，内置预览器会提示 `Preview is not available for this file type`。**File Preview（通用文件预览）** 通过原生 MCP App，在侧边栏或全屏界面直接离线渲染这些常见格式，无需来回切换 Excel/WPS/Word。
+
+### 一键安装（无需 `npm install`）
+```bash
+agy plugin install https://github.com/alwaysLHF/file-preview
+```
+或在本地克隆到 `~/.gemini/config/plugins/file-preview` 即可自动加载。
+
+### 核心特性
+- **纯本地离线、零数据上传**：所有解析都在本机完成，遵循严格 CSP 安全策略。
+- **自动跟随系统语言与主题**：支持中英文自适应（右上角提供 `中/EN` 快捷切换）及深色/浅色主题。
+- **支持 10+ 常见大类格式**：Excel/CSV 多表切换与搜索排序、Word 目录大纲、PPT 幻灯片与备注、离线 PDF Canvas 渲染、Markdown/JSON 树/代码高亮、图片/音视频、以及 ZIP 压缩包内文件点击直览。
+- **桌面联动**：支持一键「外部打开」「在资源管理器中定位」与「发给 AI」（将表格/文档摘要附加到当前对话）。
+
+</details>
 
 ## License
 
