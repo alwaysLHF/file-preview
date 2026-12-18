@@ -1,12 +1,16 @@
 ---
 name: file-preview
 description: >-
-  Preview common local file formats in an interactive Antigravity side pane or
-  full-page view, including Excel (.xlsx/.xls/.ods/.csv/.tsv), Word (.docx),
-  PowerPoint (.pptx), PDF (.pdf), Markdown, JSON/JSONL, source code/text,
-  images/SVG, audio/video, and ZIP archives. Use when the user asks to preview
-  or view a local file, or when the built-in viewer shows "Preview is not
-  available for this file type". 在侧边栏或全屏交互面板中预览本地常见格式文件。
+  Preview, open, or view common local files in an interactive offline Antigravity
+  side pane or full-page viewer, including Excel spreadsheets (.xlsx/.xls/.ods/.csv/.tsv),
+  Word documents (.docx), PowerPoint decks (.pptx), PDF (.pdf), Markdown (.md),
+  JSON/JSONL, source code/text, images/SVG, audio/video, and ZIP archives. Use
+  whenever the user asks to preview, open, inspect, or browse a local file or
+  folder, when the built-in viewer says "Preview is not available for this file
+  type", or right after generating a visual report/document (.xlsx/.docx/.pptx/.pdf)
+  so the user can inspect it interactively. 当用户要求打开、查看、预览本地 Excel/CSV
+  表格、Word 文档、PPT 演示文稿、PDF、Markdown、JSON、代码、图片、音视频、ZIP
+  压缩包或浏览本地文件夹，或刚生成报表/文档需要展示预览时自动使用。
 ---
 
 # File Preview (通用文件预览)
@@ -15,13 +19,14 @@ This plugin ships an interactive MCP App (`preview_file`) that opens in both the
 
 ## When to use
 
-- The user asks to preview, view, or inspect a local `.xlsx`, `.xls`, `.csv`, `.docx`, `.pptx`, `.pdf`, `.zip`, image, audio/video, JSON, Markdown, or code file.
+- The user asks to preview, open, view, or inspect a local `.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`, `.docx`, `.pptx`, `.pdf`, `.zip`, image/SVG, audio/video, JSON/JSONL, Markdown, or code file.
 - The built-in file viewer reports `Preview is not available for this file type`.
+- You just generated or edited a visual document deliverable (`.xlsx`, `.docx`, `.pptx`, `.pdf`) and want to show it interactively to the user instead of only printing a file path.
 - The user wants to browse local folders or reopen recent files.
 
 ## How to invoke
 
-Call the `preview_file` tool from this plugin:
+Call the `preview_file` tool from MCP server `file-preview_file-preview`:
 
 - **Preview a file**: Pass the absolute local file path in `path` (supports `file://` URIs). For Excel workbooks, optionally pass `sheetName` to open a specific sheet.
 - **Browse a directory or home**: Pass a folder path in `path`, or call `preview_file` with `{}` to open the home view (quick folders, drives, and recent files).

@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "file-preview",
   "displayName": "File Preview",
-  "version": "1.1.0",
-  "description": "Interactive offline local file previewer for Antigravity supporting Excel/CSV, Word (.docx), PowerPoint (.pptx), PDF, Markdown, JSON, source code, images/SVG, audio/video, and ZIP archives.",
+  "version": "1.1.1",
+  "description": "Interactive offline local file viewer & previewer for Antigravity — preview Excel spreadsheets (.xlsx/.xls/.csv), Word (.docx), PowerPoint (.pptx), PDF, Markdown, JSON, source code, images/SVG, audio/video, and ZIP archives right inside the side pane.",
   "author": {
     "name": "liuhongfei",
     "url": "https://github.com/alwaysLHF"
