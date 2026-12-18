@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Version-v1.2.0-f59e0b?style=flat-square" alt="Version v1.2.0" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-10b981?style=flat-square" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Telemetry-Zero-059669?style=flat-square" alt="Zero Telemetry" />
   <img src="https://img.shields.io/badge/Setup-Zero%20npm%20install-2563eb?style=flat-square" alt="Zero npm install" />
@@ -78,6 +79,15 @@ Both the MCP server (`dist/server.cjs`) and the single-file UI (`dist/index.html
    - **Attach to AI**: Send a structured summary of the currently open spreadsheet/document straight into your conversation context.
    - **Open Externally / Reveal**: Launch the file in Excel/Word/default app or locate it in File Explorer / Finder.
    - **Theme & Language**: Automatically matches Antigravity's dark/light theme and system locale (**English / 中文**), with a quick `EN/中` toggle in the toolbar.
+   - **Instant External Companion Handoff (v1.2.0)**: Local tools and desktop companions such as **[Orbi — Desktop AI Secretary & Companion](https://github.com/alwaysLHF/orbi-antigravity-plugin)** can push generated Markdown reports straight into File Preview (`pending_open.json`), auto-opening them inside Antigravity without leaving your workspace.
+
+### Works Great Together
+
+Pair **File Preview** with **[Orbi — Desktop AI Secretary & Companion](https://github.com/alwaysLHF/orbi-antigravity-plugin)** to run scheduled daily/weekly AI web audits & to-dos from a floating taskbar secretary board and open full Markdown reports directly inside File Preview in 1 click:
+
+```bash
+agy plugin install https://github.com/alwaysLHF/orbi-antigravity-plugin
+```
 
 ---
 
@@ -126,7 +136,7 @@ agy plugin install https://github.com/alwaysLHF/file-preview
 - **纯本地离线、零数据上传**：所有解析都在本机完成，遵循严格 CSP 安全策略。
 - **自动跟随系统语言与主题**：支持中英文自适应（右上角提供 `中/EN` 快捷切换）及深色/浅色主题。
 - **支持 10+ 常见大类格式**：Excel/CSV 多表切换与搜索排序、Word 目录大纲、PPT 幻灯片与备注、离线 PDF Canvas 渲染、Markdown/JSON 树/代码高亮、图片/音视频、以及 ZIP 压缩包内文件点击直览。
-- **桌面联动**：支持一键「外部打开」「在资源管理器中定位」与「发给 AI」（将表格/文档摘要附加到当前对话）。
+- **桌面联动与跨插件秒开（v1.2.0）**：支持一键「外部打开」「在资源管理器中定位」与「发给 AI」（将表格/文档摘要附加到当前对话），并支持外部桌面伴侣（如 **[Orbi 桌面 AI 秘书](https://github.com/alwaysLHF/orbi-antigravity-plugin)**）通过本地队列一键推送 Markdown 报告并自动打开预览。
 
 </details>
 

@@ -50,8 +50,27 @@ function getArgValue(flag) {
 
 const DATA_DIR = getArgValue('--data_dir') || path.join(os.tmpdir(), 'antigravity-file-preview');
 const RECENT_FILE = path.join(DATA_DIR, 'recent.json');
+const PENDING_OPEN_FILE = path.join(DATA_DIR, 'pending_open.json');
 const APP_URI = 'ui://file-preview/app.html';
 const APP_HTML_PATH = resolveAppHtmlPath();
+
+async function consumePendingOpen() {
+  try {
+    const raw = await fs.readFile(PENDING_OPEN_FILE, 'utf8');
+    await fs.unlink(PENDING_OPEN_FILE).catch(() => {});
+    const parsed = JSON.parse(raw);
+    const targetPath = typeof parsed?.path === 'string' ? parsed.path.trim() : '';
+    const ts = typeof parsed?.ts === 'number' ? parsed.ts : 0;
+    if (!targetPath) return null;
+    if (ts > 0 && Date.now() / 1000 - ts > 180) return null;
+    const resolved = normalizeFilePath(targetPath);
+    const st = await fs.stat(resolved);
+    if (!st.isFile()) return null;
+    return resolved;
+  } catch {
+    return null;
+  }
+}
 
 async function ensureDataDir() {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -442,6 +461,18 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           ui: { visibility: ['app'] },
         },
       },
+      {
+        name: 'app_poll_pending_open',
+        title: '检查外部待预览文件',
+        description: '仅供预览界面轮询外部插件（如 Orbi 秘书）推送的待打开文件路径。',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+        },
+        _meta: {
+          ui: { visibility: ['app'] },
+        },
+      },
     ],
   };
 });
@@ -451,8 +482,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     if (name === 'preview_file') {
-      const rawPath = typeof args.path === 'string' ? args.path.trim() : '';
+      let rawPath = typeof args.path === 'string' ? args.path.trim() : '';
       const sheetName = typeof args.sheetName === 'string' ? args.sheetName : undefined;
+
+      if (!rawPath) {
+        const pendingPath = await consumePendingOpen();
+        if (pendingPath) {
+          rawPath = pendingPath;
+        }
+      }
 
       if (!rawPath) {
         const recent = await readRecent();
@@ -578,6 +616,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return {
         content: [{ type: 'text', text: `Opened ${res.path}` }],
         structuredContent: res,
+      };
+    }
+
+    if (name === 'app_poll_pending_open') {
+      const pendingPath = await consumePendingOpen();
+      return {
+        content: [{ type: 'text', text: pendingPath ? `Pending: ${pendingPath}` : 'None' }],
+        structuredContent: { path: pendingPath || null },
       };
     }
 

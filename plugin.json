@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "file-preview",
   "displayName": "File Preview",
-  "version": "1.1.1",
-  "description": "Interactive offline local file viewer & previewer for Antigravity — preview Excel spreadsheets (.xlsx/.xls/.csv), Word (.docx), PowerPoint (.pptx), PDF, Markdown, JSON, source code, images/SVG, audio/video, and ZIP archives right inside the side pane.",
+  "version": "1.2.0",
+  "description": "Interactive offline local file viewer & previewer for Antigravity — preview Excel spreadsheets (.xlsx/.xls/.csv), Word (.docx), PowerPoint (.pptx), PDF, Markdown reports (.md), JSON, source code, images/SVG, audio/video, and ZIP archives right inside the side pane, with instant external companion handoff.",
   "author": {
     "name": "liuhongfei",
     "url": "https://github.com/alwaysLHF"
@@ -17,6 +17,6 @@
   "suggestedPrompts": [
     "Open the File Preview panel to browse local folders and recent files",
     "Preview a local Excel (.xlsx) spreadsheet with multi-sheet tabs and search",
-    "Preview a local Word (.docx), PowerPoint (.pptx), or PDF document"
+    "Preview a local Word (.docx), PowerPoint (.pptx), PDF, or Markdown report"
   ]
 }

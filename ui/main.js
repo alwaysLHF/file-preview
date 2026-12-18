@@ -690,6 +690,24 @@ app.onhostcontextchanged = (ctx) => {
   applyHostContext(ctx, true);
 };
 
+let pendingPollInFlight = false;
+async function checkPendingOpenFromExternal() {
+  if (pendingPollInFlight) return false;
+  pendingPollInFlight = true;
+  try {
+    const res = await callTool('app_poll_pending_open');
+    if (res?.path) {
+      await openFile(res.path);
+      return true;
+    }
+  } catch {
+    // Ignore transient polling errors
+  } finally {
+    pendingPollInFlight = false;
+  }
+  return false;
+}
+
 async function init() {
   await app.connect();
   const ctx = app.getHostContext();
@@ -698,11 +716,20 @@ async function init() {
   state.canAttachContext = Boolean(caps?.updateModelContext);
   updateToolbarState();
 
-  setTimeout(() => {
+  setTimeout(async () => {
     if (!handledInitialResult) {
-      openHome();
+      const opened = await checkPendingOpenFromExternal();
+      if (!opened) {
+        openHome();
+      }
     }
   }, 150);
+
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      checkPendingOpenFromExternal();
+    }
+  }, 1200);
 }
 
 init().catch((err) => {
